@@ -36,10 +36,12 @@ export type ContactFormState = {
   status: "idle" | "success" | "error";
   message: string | null;
   fieldErrors: ContactFormFieldErrors;
+  resetKey: number;
 };
 
 export const initialContactFormState: ContactFormState = {
   status: "idle",
   message: null,
   fieldErrors: {},
+  resetKey: 0,
 };

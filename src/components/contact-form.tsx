@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { submitContactMessage } from "@/app/actions";
@@ -33,13 +33,6 @@ export function ContactForm() {
     submitContactMessage,
     initialContactFormState,
   );
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state.status === "success") {
-      formRef.current?.reset();
-    }
-  }, [state.status]);
 
   const nameError = state.fieldErrors.name?.[0];
   const emailError = state.fieldErrors.email?.[0];
@@ -48,7 +41,7 @@ export function ContactForm() {
   return (
     <section className="mx-auto max-w-2xl rounded-xl border bg-card p-6 shadow-sm">
       <h2 className="text-xl font-semibold">Send a message</h2>
-      <form ref={formRef} action={formAction} className="mt-6 space-y-4">
+      <form key={state.resetKey} action={formAction} className="mt-6 space-y-4">
         <div className="space-y-2">
           <label htmlFor="name" className="text-sm font-medium">
             Name
