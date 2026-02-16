@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { Prisma } from "@/app/generated/prisma/client";
 import prisma from "@/lib/prisma";
+import { requireUser } from "@/lib/auth";
 import type {
   NoteFormErrors,
   NoteFormState,
@@ -72,6 +72,7 @@ export async function createNote(
   _prevState: NoteFormState,
   formData: FormData,
 ): Promise<NoteFormState> {
+  const user = await requireUser();
   const { values, errors, title, content } = validateNoteInput(formData);
 
   if (Object.keys(errors).length > 0 || !title || !content) {
@@ -88,6 +89,7 @@ export async function createNote(
       data: {
         title,
         content,
+        userId: user.id,
       },
     });
   } catch {
@@ -115,6 +117,7 @@ export async function updateNote(
   _prevState: NoteFormState,
   formData: FormData,
 ): Promise<NoteFormState> {
+  const user = await requireUser();
   const { values, errors, title, content } = validateNoteInput(formData);
   const { id, idValue, error } = parseNoteId(formData);
 
@@ -137,18 +140,18 @@ export async function updateNote(
   }
 
   try {
-    await prisma.note.update({
-      where: { id },
+    const result = await prisma.note.updateMany({
+      where: {
+        id,
+        userId: user.id,
+      },
       data: {
         title,
         content,
       },
     });
-  } catch (errorValue) {
-    if (
-      errorValue instanceof Prisma.PrismaClientKnownRequestError &&
-      errorValue.code === "P2025"
-    ) {
+
+    if (result.count === 0) {
       return {
         success: false,
         message: "",
@@ -158,7 +161,7 @@ export async function updateNote(
         },
       };
     }
-
+  } catch {
     return {
       success: false,
       message: "",
@@ -184,6 +187,7 @@ export async function deleteNote(
   _prevState: NoteFormState,
   formData: FormData,
 ): Promise<NoteFormState> {
+  const user = await requireUser();
   const { id, idValue, error } = parseNoteId(formData);
 
   if (error || !id) {
@@ -200,14 +204,14 @@ export async function deleteNote(
   }
 
   try {
-    await prisma.note.delete({
-      where: { id },
+    const result = await prisma.note.deleteMany({
+      where: {
+        id,
+        userId: user.id,
+      },
     });
-  } catch (errorValue) {
-    if (
-      errorValue instanceof Prisma.PrismaClientKnownRequestError &&
-      errorValue.code === "P2025"
-    ) {
+
+    if (result.count === 0) {
       return {
         success: false,
         message: "",
@@ -219,7 +223,7 @@ export async function deleteNote(
         },
       };
     }
-
+  } catch {
     return {
       success: false,
       message: "",

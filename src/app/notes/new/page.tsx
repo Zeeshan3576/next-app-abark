@@ -1,7 +1,10 @@
 import Link from "next/link";
 import CreateNoteForm from "@/components/notes/create-note-form";
+import { requireUser } from "@/lib/auth";
 
-export default function NewNotePage() {
+export default async function NewNotePage() {
+  await requireUser();
+
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10">
       <main className="mx-auto grid w-full max-w-3xl gap-6">
